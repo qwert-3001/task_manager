@@ -1,0 +1,49 @@
+[project]
+name = "task_manager"
+version = "0.1.0"
+description = "Task manager"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.18.5",
+    "asyncpg>=0.31.0",
+    "environs>=15.0.1",
+    "fastapi[standard]>=0.138.0",
+    "passlib>=1.7.4",
+    "pwdlib[argon2,bcrypt]>=0.3.0",
+    "pyjwt>=2.13.0",
+    "pytest>=9.1.1",
+    "python-jose[cryptography]>=3.5.0",
+    "ruff>=0.16.1",
+    "sqlalchemy>=2.0.51",
+]
+
+
+[tool.ruff]
+preview = true
+line-length = 79
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "I",      # isort
+    "UP",     # pyupgrade
+    "B",      # bugbear
+    "N",      # pep8-naming
+    "D",      # pydocstyle
+    "ANN",    # flake8-annotations
+    "C4",     # flake8-comprehensions
+    "T20",    # flake8-print
+    "SIM",    # flake8-simplify
+    "RET",    # flake8-return
+    "PIE",    # misc improvements
+    "ASYNC",  # async/await паттерны
+]
+ignore = [
+    "D105",
+    "D107",
+    "D203",
+    "D213",
+]

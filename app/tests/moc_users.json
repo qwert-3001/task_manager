@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Test Admin",
+    "email": "admin@example.com",
+    "hashed_password": "test_hash_admin",
+    "role": "admin"
+  },
+  {
+    "name": "Alice Johnson",
+    "email": "alice@example.com",
+    "hashed_password": "test_hash_alice",
+    "role": "user"
+  },
+  {
+    "name": "Bob Smith",
+    "email": "bob@example.com",
+    "hashed_password": "test_hash_bob",
+    "role": "user"
+  },
+  {
+    "name": "Carol Williams",
+    "email": "carol@example.com",
+    "hashed_password": "test_hash_carol",
+    "role": "user"
+  },
+  {
+    "name": "Dave Brown",
+    "email": "dave@example.com",
+    "hashed_password": "test_hash_dave",
+    "role": "user"
+  }
+]
