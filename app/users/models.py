@@ -1,3 +1,5 @@
+"""ORM-модель пользователя и перечень его ролей."""
+
 from enum import StrEnum
 
 from sqlalchemy import String

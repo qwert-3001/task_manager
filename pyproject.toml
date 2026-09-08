@@ -13,6 +13,7 @@ dependencies = [
     "pwdlib[argon2,bcrypt]>=0.3.0",
     "pyjwt>=2.13.0",
     "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
     "python-jose[cryptography]>=3.5.0",
     "ruff>=0.16.1",
     "sqlalchemy>=2.0.51",
@@ -46,4 +47,12 @@ ignore = [
     "D107",
     "D203",
     "D213",
+    "EXE001",
 ]
+
+[tool.ruff.lint.flake8-bugbear]
+# Allow default arguments like, e.g., `data: List[str] = fastapi.Query(None)`.
+extend-immutable-calls = ["Depends", "fastapi.Depends", "Query", "fastapi.Query"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

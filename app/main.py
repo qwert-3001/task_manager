@@ -1,3 +1,5 @@
+"""Создание приложения FastAPI и подключение маршрутов API."""
+
 from fastapi import FastAPI
 
 from app.tasks.router import router as task_router

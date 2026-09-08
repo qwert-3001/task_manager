@@ -1,78 +1,85 @@
+"""Маршруты API для управления задачами.
 
-from fastapi import APIRouter, HTTPException, status
-from sqlalchemy.exc import IntegrityError
+Модуль предоставляет создание, чтение, обновление и удаление задач,
+а также проверку прав владельца и администратора.
+"""
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.tasks.dao import TaskDAO
+from app.tasks.dependencies import get_owned_task_or_admin
 from app.tasks.models import Task
 from app.tasks.schemas import STaskCreate, STaskRead, STaskUpdate
 from app.users.dao import UserDAO
+from app.users.dependencies import get_current_admin_user, get_current_user
+from app.users.models import User
 
-router = APIRouter(
-    prefix="/tasks",
-    tags=["Tasks"]
-    )
+router = APIRouter(prefix="/tasks", tags=["Tasks"])
 
 
 @router.get("", response_model=list[STaskRead])
-async def get_all_task() -> list[Task]:
-    """Получить все задачи."""
+async def get_all_owner_task(
+    current_user: User = Depends(get_current_user),
+) -> list[Task]:
+    """Получить все свои задачи."""
+    return await TaskDAO.find_all(user_id=current_user.id)
+
+
+@router.get("/all", response_model=list[STaskRead])
+async def get_all_project_task(
+    current_user: User = Depends(get_current_admin_user),
+) -> list[Task]:
+    """Получить все задачи проекта."""
     return await TaskDAO.find_all()
 
 
 @router.get("/{task_id}", response_model=STaskRead)
-async def get_task(task_id: int) -> Task | None:
+async def get_task(
+    task: Task = Depends(get_owned_task_or_admin)
+    ) -> Task | None:
     """Получить задачу по id."""
-    task = await TaskDAO.find_by_id_with_user(task_id)
-
-    if not task:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Запись не найдена"
-            )  # TODO перенести и exceptions
-    return task
+    return await TaskDAO.find_by_id_with_user(task.id)
 
 
 @router.post("", response_model=STaskRead)
-async def create_task(task_data: STaskCreate) -> Task | None:
+async def create_task(
+    task_data: STaskCreate, current_user: User = Depends(get_current_user)
+) -> Task | None:
     """Создание новой задачи."""
-    existing_user = await UserDAO.find_one_or_none(id=task_data.user_id)
-
-    if not existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Пользователь не найден.",
-        )  # TODO Вынести в отдельный модуль ошибки
-
-    new_task_id = await TaskDAO.add(**task_data.model_dump())
+    new_task_id = await TaskDAO.add(
+        **task_data.model_dump(), user_id=current_user.id
+    )
 
     return await TaskDAO.find_by_id_with_user(task_id=new_task_id)
 
 
 @router.put("/{task_id}", response_model=STaskRead)
 async def update_task(
-    task_id: int,
-    task_data: STaskUpdate,) -> Task | None:
+    task_data: STaskUpdate, task: Task = Depends(get_owned_task_or_admin)
+) -> Task | None:
     """Обновление задачи."""
-    exciting_task = await TaskDAO.find_one_or_none(id=task_id)
-    exciting_user = await UserDAO.find_one_or_none(id=task_data.user_id)
-
-    if not exciting_task:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Задача не найдена.",
-        )  # TODO Вынести в отдельный модуль ошибки
-
-    if not exciting_user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Пользователь не найден.",
-        )  # TODO Вынести в отдельный модуль ошибки
-
+    if not task_data:
+        return await TaskDAO.find_by_id_with_user(task_id=task.id)
     update_data = task_data.model_dump(exclude_unset=True)
 
-    try:
-        await TaskDAO.update(id=task_id, **update_data)
-    except IntegrityError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ошибка записи")  # TODO  вынесте в отдельный файл ошибки
+    new_user_id = task_data.user_id
 
-    return await TaskDAO.find_by_id_with_user(task_id=task_id)
+    if "user_id" in update_data and new_user_id is not None:
+        user_is_exist = await UserDAO.find_by_id(new_user_id)
+
+        if user_is_exist is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Пользователь не найден.",
+            )  # TODO Вынести в отдельный модуль ошибки
+
+    await TaskDAO.update(id=task.id, **update_data)
+    return await TaskDAO.find_by_id_with_user(task_id=task.id)
+
+
+@router.delete("/{task_id}")
+async def delete_task(
+    task: Task = Depends(get_owned_task_or_admin),
+) -> dict[str, str]:
+    """Удаление задачи по id."""
+    await TaskDAO.delete(task.id)
+    return {"detail": f"Задача с id {task.id} удалена"}

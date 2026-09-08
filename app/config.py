@@ -1,3 +1,5 @@
+"""Настройки приложения, подключения к БД и токенов доступа."""
+
 from typing import Literal
 
 from pydantic import computed_field
@@ -5,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Настройки ДБ."""
+    """Настройки БД."""
 
     model_config = SettingsConfigDict(env_file=".env.example", extra="ignore")
 
@@ -16,6 +18,10 @@ class Settings(BaseSettings):
     DB_USER: str
     DB_PASS: str
     DB_NAME: str
+
+    SECRET_KEY: str
+    ALGORITHM: str
+    ACCESS_TOKEN_EXPIRE_MINUTES: int
 
     @computed_field
     @property

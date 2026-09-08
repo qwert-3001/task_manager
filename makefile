@@ -3,3 +3,17 @@ start:
 
 check:
 	uv run ruff check . && uv run ruff format --check .
+
+test:
+	uv run pytest -rap
+
+test-cov:
+	uv run pytest --cov --cov-branch --cov-report=term-missing
+	uv run coverage report --omit="app/tests/*,app/conftest.py" --show-missing
+
+docker-up:
+	docker compose up --build
+docker-down:
+	docker compose --profile test down
+docker-test:
+	docker compose --profile test run --build --rm tests

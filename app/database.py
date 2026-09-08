@@ -1,3 +1,5 @@
+"""Настройка движка БД, асинхронных сессий и базовой ORM-модели."""
+
 from sqlalchemy import NullPool
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
@@ -15,7 +17,9 @@ else:
     DATABASE_URL = settings.database_url
     DATABASE_PARAMS = {}
 
-engine = create_async_engine(DATABASE_URL, pool_pre_ping=True, **DATABASE_PARAMS)
+engine = create_async_engine(
+    DATABASE_URL, pool_pre_ping=True, **DATABASE_PARAMS
+)
 
 async_session_maker = async_sessionmaker(
     bind=engine, class_=AsyncSession, expire_on_commit=False

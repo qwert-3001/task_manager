@@ -2,25 +2,25 @@
   {
     "name": "Test Admin",
     "email": "admin@example.com",
-    "hashed_password": "test_hash_admin",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$02/dMYdmKpZxoXictQ3iBg$2/1rdcUr/XEOlfCIRzYXmye9h4H3A0puVrZd5aBN5z4",
     "role": "admin"
   },
   {
     "name": "Alice Johnson",
     "email": "alice@example.com",
-    "hashed_password": "test_hash_alice",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$02/dMYdmKpZxoXictQ3iBg$2/1rdcUr/XEOlfCIRzYXmye9h4H3A0puVrZd5aBN5z4",
     "role": "user"
   },
   {
     "name": "Bob Smith",
     "email": "bob@example.com",
-    "hashed_password": "test_hash_bob",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$02/dMYdmKpZxoXictQ3iBg$2/1rdcUr/XEOlfCIRzYXmye9h4H3A0puVrZd5aBN5z4",
     "role": "user"
   },
   {
     "name": "Carol Williams",
     "email": "carol@example.com",
-    "hashed_password": "test_hash_carol",
+    "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$02/dMYdmKpZxoXictQ3iBg$2/1rdcUr/XEOlfCIRzYXmye9h4H3A0puVrZd5aBN5z4",
     "role": "user"
   },
   {

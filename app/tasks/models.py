@@ -1,3 +1,5 @@
+"""ORM-модель задачи и перечень её статусов."""
+
 from enum import StrEnum
 
 from sqlalchemy import ForeignKey, String
@@ -31,7 +33,7 @@ class Task(Base):
         default=TaskStatus.BACKLOG.value,
         server_default=TaskStatus.BACKLOG.value,
     )
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"), nullable=False
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    user: Mapped[User] = relationship(back_populates="tasks")
+    user: Mapped[User | None] = relationship(back_populates="tasks")
