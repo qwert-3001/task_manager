@@ -1,0 +1,43 @@
+# Виртуальное окружение Python
+activate/
+.venv/
+venv/
+env/
+
+# Кэш Python и скомпилированные файлы
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Переменные окружения и секреты
+.env
+.env.*
+!.env.example
+
+# Логи
+*.log
+logs/
+
+# Тестовые отчёты и кеши
+.pytest_cache/
+.coverage
+htmlcov/
+.coverage.*
+
+# Инструменты проверки и типов
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+
+# IDE и ОС
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Локальные файлы базы данных
+*.sqlite
+*.sqlite3
+*.db

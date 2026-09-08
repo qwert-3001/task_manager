@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Prepare test environment",
+    "description": "Configure the test database and pytest fixtures.",
+    "status": "Backlog",
+    "user_id": 1
+  },
+  {
+    "name": "Implement user API tests",
+    "description": "Cover user registration and retrieval endpoints.",
+    "status": "In_progress",
+    "user_id": 1
+  },
+  {
+    "name": "Review user tests",
+    "description": "Check user API tests and their database isolation.",
+    "status": "To_review",
+    "user_id": 1
+  },
+  {
+    "name": "Test task creation",
+    "description": "Check creation of a task for an existing user.",
+    "status": "Testing",
+    "user_id": 2
+  },
+  {
+    "name": "Update API documentation",
+    "description": "Describe implemented user and task endpoints.",
+    "status": "Pause",
+    "user_id": 2
+  },
+  {
+    "name": "Release first version",
+    "description": "Prepare and verify the first project release.",
+    "status": "Ready",
+    "user_id": 2
+  },
+  {
+    "name": "Investigate validation",
+    "description": null,
+    "status": "Backlog",
+    "user_id": 3
+  },
+  {
+    "name": "Fix task update",
+    "description": "Verify complete task updates through PUT.",
+    "status": "In_progress",
+    "user_id": 3
+  },
+  {
+    "name": "Review relationships",
+    "description": "Check eager loading of the task owner.",
+    "status": "To_review",
+    "user_id": 3
+  },
+  {
+    "name": "Test response schemas",
+    "description": "Verify nested user serialization in task responses.",
+    "status": "Testing",
+    "user_id": 4
+  },
+  {
+    "name": "Refactor DAO",
+    "description": "Consider injecting database sessions into DAO methods.",
+    "status": "Pause",
+    "user_id": 4
+  },
+  {
+    "name": "Complete CRUD tests",
+    "description": "Cover all currently implemented CRUD operations.",
+    "status": "Ready",
+    "user_id": 4
+  }
+]
