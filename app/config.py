@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Настройки БД."""
 
-    model_config = SettingsConfigDict(env_file=".env.example", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     MODE: Literal["DEV", "TEST", "PROD"]
 

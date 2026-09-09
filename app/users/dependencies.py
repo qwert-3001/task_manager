@@ -15,7 +15,7 @@ def get_token(request: Request) -> str:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Необходимо авторизоваться, отсутствие учетных данных.",
-        )  # TODO Вынести в отдельный модуль ошибки
+        )
 
     return token
 
@@ -32,7 +32,6 @@ async def get_current_user(token: str = Depends(get_token)) -> User:
     Raises:
         HTTPException: С кодом 401, если токен недействителен, поле `sub`
             отсутствует или не преобразуется в ID, либо пользователь не найден.
-
     """
     credentials_error = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -62,6 +61,6 @@ async def get_current_admin_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Пользователь не является админом.",
-        )  # TODO вынести в отдельный файл ошибки
+        )
 
     return current_user

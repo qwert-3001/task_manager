@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from app.users.models import UserRole
 
 UserEmail = Annotated[EmailStr, Field(min_length=6, max_length=70)]
-UserPassword = Annotated[str, Field(min_length=3, max_length=60)]
+UserPassword = Annotated[str, Field(min_length=6, max_length=60)]
 UserName = Annotated[str, Field(min_length=2, max_length=70)]
 
 
@@ -37,7 +37,7 @@ class SUserRead(BaseModel):
 
 
 class SUserUpdate(BaseModel):
-    """Съема обновления пользователя."""
+    """Схема обновления пользователя."""
 
     name: UserName | None = None
     email: UserEmail | None = None

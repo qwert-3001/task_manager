@@ -29,7 +29,7 @@ async def user_register(user_data: SUserRegister) -> SUserRead | None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Пользователь уже существует.",
-        )  # TODO Вынести в отдельный модуль ошибки
+        )
 
     hash_password = get_password_hash(user_data.password)
 
@@ -51,7 +51,7 @@ async def login_user(response: Response, user_data: SUserAuth) -> dict:
         "login_access_token",
         access_token,
         httponly=True,
-        secure=False,
+        secure=True,
         samesite="lax",
         max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
     )
@@ -62,7 +62,7 @@ async def login_user(response: Response, user_data: SUserAuth) -> dict:
 async def logout(response: Response) -> None:
     """Выйти из аккаунта."""
     response.delete_cookie(
-        "login_access_token", httponly=True, secure=False, samesite="lax"
+        "login_access_token", httponly=True, secure=True, samesite="lax"
     )
 
 
@@ -73,24 +73,18 @@ async def user_update(
     current_user: User = Depends(get_current_user),
 ) -> SUserRead | None:
     """Обновление данных пользователя."""
-    existing_user = await UserDAO.find_by_id(user_id)
-
-    if not existing_user:
-        raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail='Пользователь не найден'
-            )  # TODO  вынесте в отдельный файл ошибки
-
-    if not user_data:
-        return await UserDAO.find_by_id(user_id)
-
     if current_user.id != user_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Недостаточно прав для изменения данных.",
-        )  # TODO Вынести в отдельный модуль ошибки
+        )
+
+    existing_user = current_user
 
     update_data = user_data.model_dump(exclude_unset=True)
+
+    if not update_data:
+        return await UserDAO.find_by_id(user_id)
 
     if "email" in update_data and update_data["email"] != existing_user.email:
         email_owner = await UserDAO.find_one_or_none(
@@ -112,7 +106,7 @@ async def user_update(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail='Не удалось обновить пользователя.'
-        ) from exc  # TODO  вынести в отдельный файл ошибки
+        ) from exc
 
     return update_user
 
@@ -128,7 +122,7 @@ async def delete_user(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Пользователь не найден.",
-        )  # TODO вынести в отдельный файл ошибки
+        )
 
     await UserDAO.delete(user_id)
     return {"message": f"Пользователь {user_id} успешно удален"}

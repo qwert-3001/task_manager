@@ -69,7 +69,7 @@ async def test_logout_user(
     user_response = await ac.get('/users/me')
     assert user_response.status_code == 401
     assert user_response.json()['detail'] == "Необходимо авторизоваться, \
-        отсутствие учетных данных."
+отсутствие учетных данных."
 
 
 @pytest.mark.parametrize('user_id,name,email,password,expected_status', [

@@ -3,8 +3,7 @@
 Модуль предоставляет запросы к базе данных для получения и обновления
 задач с загрузкой связанных пользователей.
 """
-from sqlalchemy import select, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
 from app.dao.base import BaseDAO
@@ -26,7 +25,6 @@ class TaskDAO(BaseDAO):
 
         Returns:
             Список найденных задач.
-
         """
         async with async_session_maker() as session:
             query = (
@@ -46,7 +44,6 @@ class TaskDAO(BaseDAO):
 
         Returns:
             Найденная задача или `None`, если задача отсутствует.
-
         """
         async with async_session_maker() as session:
             query = (
@@ -56,34 +53,3 @@ class TaskDAO(BaseDAO):
             )
             res = await session.execute(query)
             return res.scalar_one_or_none()
-
-    @classmethod
-    async def update(cls, id: int, **data: str | int | None) -> Task | None:
-        """Обновить задачу и вернуть её актуальные данные.
-
-        Args:
-            id: Идентификатор обновляемой задачи.
-            **data: Поля задачи и их новые значения.
-
-        Returns:
-            Обновлённая задача или `None`, если задача отсутствует.
-
-        Raises:
-            IntegrityError: Если новые данные нарушают ограничения БД.
-
-        """
-        async with async_session_maker() as session:
-            query = (
-                update(cls.model)
-                .where(cls.model.id == id)
-                .values(**data)
-                .options(joinedload(Task.user))
-                .returning(cls.model)
-            )
-            try:
-                res = await session.execute(query)
-                await session.commit()
-                return res.scalar_one_or_none()
-            except IntegrityError:
-                await session.rollback()
-                raise

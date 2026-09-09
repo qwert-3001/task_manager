@@ -23,7 +23,6 @@ async def get_owned_task_or_admin(
     Raises:
         HTTPException: С кодом 404, если задача отсутствует, или 403,
             если пользователь не является владельцем или администратором.
-
     """
     task = await TaskDAO.find_by_id(task_id)
 
@@ -31,7 +30,7 @@ async def get_owned_task_or_admin(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Задача не найдена.",
-        )  # TODO Вынести в отдельный модуль ошибки
+        )
 
     is_owner = task.user_id == current_user.id
     is_admin = current_user.role == UserRole.ADMIN
@@ -40,6 +39,6 @@ async def get_owned_task_or_admin(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Недостаточно прав для выполнение операции.",
-        )  # TODO Вынести в отдельный модуль ошибки
+        )
 
     return task

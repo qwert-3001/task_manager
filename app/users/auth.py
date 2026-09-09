@@ -11,6 +11,7 @@ from pydantic import EmailStr
 
 from app.config import settings
 from app.users.dao import UserDAO
+from app.users.models import User
 
 password_hash = PasswordHash((
     Argon2Hasher(),
@@ -28,14 +29,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     return password_hash.verify(plain_password, hashed_password)
 
 
-async def authenticate_user(email: EmailStr, password: str):
+async def authenticate_user(email: EmailStr, password: str) -> User:
     """Аутентификация пользователя."""
     user = await UserDAO.find_one_or_none(email=email)
     if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Ошибка аутентификации, проверьте логин и пароль.",
-        )  # TODO Вынести в отдельный модуль ошибки
+        )
     return user
 
 

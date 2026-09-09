@@ -57,23 +57,35 @@ async def update_task(
     task_data: STaskUpdate, task: Task = Depends(get_owned_task_or_admin)
 ) -> Task | None:
     """Обновление задачи."""
-    if not task_data:
-        return await TaskDAO.find_by_id_with_user(task_id=task.id)
     update_data = task_data.model_dump(exclude_unset=True)
 
-    new_user_id = task_data.user_id
+    if update_data:
+        new_user_id = update_data.get('user_id')
 
-    if "user_id" in update_data and new_user_id is not None:
-        user_is_exist = await UserDAO.find_by_id(new_user_id)
+        if new_user_id is not None:
+            user = await UserDAO.find_by_id(new_user_id)
 
-        if user_is_exist is None:
+            if user is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Пользователь не найден.",
+                )
+
+        update_task = await TaskDAO.update(id=task.id, **update_data)
+
+        if update_task is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Пользователь не найден.",
-            )  # TODO Вынести в отдельный модуль ошибки
+                detail="Задача не найдена.",
+            )
 
-    await TaskDAO.update(id=task.id, **update_data)
-    return await TaskDAO.find_by_id_with_user(task_id=task.id)
+    result = await TaskDAO.find_by_id_with_user(task_id=task.id)
+    if result is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Задача не найдена.",
+        )
+    return result
 
 
 @router.delete("/{task_id}")

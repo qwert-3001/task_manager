@@ -20,7 +20,6 @@ class STaskRead(BaseModel):
         description: Описание до 500 символов или `None`.
         status: Текущий статус задачи.
         user: Данные владельца или `None`, если владелец отсутствует.
-
     """
 
     id: int
@@ -41,7 +40,6 @@ class STaskCreate(BaseModel):
         name: Название длиной от 2 до 70 символов.
         description: Описание до 500 символов, по умолчанию `None`.
         status: Обязательный начальный статус задачи.
-
     """
 
     name: TaskName
@@ -60,7 +58,6 @@ class STaskUpdate(BaseModel):
         description: Новое описание до 500 символов или `None` для очистки.
         status: Новый статус задачи.
         user_id: Идентификатор владельца или `None` для снятия назначения.
-
     """
 
     name: TaskName | None = None
@@ -81,7 +78,6 @@ class STaskUpdate(BaseModel):
 
         Raises:
             ValueError: Если значение поля равно `None`.
-
         """
         if value is None:
             raise ValueError("Поле не может быть null")

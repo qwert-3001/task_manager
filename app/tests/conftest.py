@@ -42,7 +42,6 @@ async def prepare_database(anyio_backend: str) -> None:
         Raises:
             OSError: Если файл не удалось открыть или прочитать.
             json.JSONDecodeError: Если содержимое не является корректным JSON.
-
         """
         with open(f"app/tests/moc_{model}.json") as file:
             return json.load(file)
@@ -65,7 +64,7 @@ async def ac() -> AsyncIterator[AsyncClient]:
     """Подготовка сессии для тестов без кук."""
     transport = ASGITransport(fastapi_app)
 
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(transport=transport, base_url="https://test") as ac:
         yield ac
 
 
@@ -74,7 +73,7 @@ async def authenticated_ac() -> AsyncIterator[AsyncClient]:
     """Подготовка сессии для тестов с куками."""
     transport = ASGITransport(fastapi_app)
 
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(transport=transport, base_url="https://test") as ac:
         response = await ac.post(
             "/users/login",
             json={"email": "alice@example.com", "password": "superpass123"},
@@ -89,7 +88,7 @@ async def admin_authenticated_ac() -> AsyncIterator[AsyncClient]:
     """Подготовка сессии админа для тестов с куками."""
     transport = ASGITransport(fastapi_app)
 
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(transport=transport, base_url="https://test") as ac:
         response = await ac.post(
             "/users/login",
             json={"email": "admin@example.com", "password": "superpass123"},

@@ -27,7 +27,6 @@ class BaseDAO[T: Base]:
         Raises:
             MultipleResultsFound: Если фильтрам соответствует больше одной
                 записи.
-
         """
         async with async_session_maker() as session:
             query = select(cls.model).filter_by(**filter_by)
@@ -46,7 +45,6 @@ class BaseDAO[T: Base]:
 
         Raises:
             IntegrityError: Если данные нарушают ограничения БД.
-
         """
         async with async_session_maker() as session:
             query = (
@@ -70,7 +68,6 @@ class BaseDAO[T: Base]:
         Raises:
             IntegrityError: Если данные нарушают ограничения БД.
                 Перед повторным выбросом исключения транзакция откатывается.
-
         """
         async with async_session_maker() as session:
             query = (
@@ -97,7 +94,6 @@ class BaseDAO[T: Base]:
 
         Returns:
             Список найденных записей. Если совпадений нет, список пуст.
-
         """
         async with async_session_maker() as session:
             query = select(cls.model).filter_by(**filter_by)
@@ -113,7 +109,6 @@ class BaseDAO[T: Base]:
 
         Returns:
             Найденная запись или `None`, если запись отсутствует.
-
         """
         async with async_session_maker() as session:
             query = select(cls.model).filter_by(id=find_id)
@@ -131,7 +126,6 @@ class BaseDAO[T: Base]:
 
         Raises:
             IntegrityError: Если удаление нарушает ограничения БД.
-
         """
         async with async_session_maker() as session:
             query = delete(cls.model).where(cls.model.id == model_id)
