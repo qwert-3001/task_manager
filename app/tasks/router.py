@@ -3,8 +3,10 @@
 Модуль предоставляет создание, чтение, обновление и удаление задач,
 а также проверку прав владельца и администратора.
 """
-from fastapi import APIRouter, Depends, HTTPException, status
 
+from fastapi import APIRouter, Depends
+
+from app.exception import Exception_task_not_found, Exception_user_not_found
 from app.tasks.dao import TaskDAO
 from app.tasks.dependencies import get_owned_task_or_admin
 from app.tasks.models import Task
@@ -34,10 +36,10 @@ async def get_all_project_task(
 
 @router.get("/{task_id}", response_model=STaskRead)
 async def get_task(
-    task: Task = Depends(get_owned_task_or_admin)
-    ) -> Task | None:
+    task: Task = Depends(get_owned_task_or_admin),
+) -> Task | None:
     """Получить задачу по id."""
-    return await TaskDAO.find_by_id_with_user(task.id)
+    return task
 
 
 @router.post("", response_model=STaskRead)
@@ -49,7 +51,7 @@ async def create_task(
         **task_data.model_dump(), user_id=current_user.id
     )
 
-    return await TaskDAO.find_by_id_with_user(task_id=new_task_id)
+    return await TaskDAO.find_by_id(find_id=new_task_id)
 
 
 @router.put("/{task_id}", response_model=STaskRead)
@@ -60,31 +62,22 @@ async def update_task(
     update_data = task_data.model_dump(exclude_unset=True)
 
     if update_data:
-        new_user_id = update_data.get('user_id')
+        new_user_id = update_data.get("user_id")
 
         if new_user_id is not None:
             user = await UserDAO.find_by_id(new_user_id)
 
             if user is None:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Пользователь не найден.",
-                )
+                raise Exception_user_not_found
 
         update_task = await TaskDAO.update(id=task.id, **update_data)
 
         if update_task is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Задача не найдена.",
-            )
+            raise Exception_task_not_found
 
-    result = await TaskDAO.find_by_id_with_user(task_id=task.id)
+    result = await TaskDAO.find_by_id(find_id=task.id)
     if result is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Задача не найдена.",
-        )
+        raise Exception_task_not_found
     return result
 
 

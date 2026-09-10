@@ -3,13 +3,13 @@
 from datetime import UTC, datetime, timedelta
 
 import jwt
-from fastapi import HTTPException, status
 from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 from pwdlib.hashers.bcrypt import BcryptHasher
 from pydantic import EmailStr
 
 from app.config import settings
+from app.exception import Exception_authentication_error
 from app.users.dao import UserDAO
 from app.users.models import User
 
@@ -33,10 +33,7 @@ async def authenticate_user(email: EmailStr, password: str) -> User:
     """Аутентификация пользователя."""
     user = await UserDAO.find_one_or_none(email=email)
     if not user or not verify_password(password, user.hashed_password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Ошибка аутентификации, проверьте логин и пароль.",
-        )
+        raise Exception_authentication_error
     return user
 
 

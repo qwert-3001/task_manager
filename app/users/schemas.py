@@ -1,9 +1,11 @@
 """Схемы валидации и сериализация данных пользователя."""
+
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.users.models import UserRole
+from app.utils import reject_null
 
 UserEmail = Annotated[EmailStr, Field(min_length=6, max_length=70)]
 UserPassword = Annotated[str, Field(min_length=6, max_length=60)]
@@ -43,10 +45,4 @@ class SUserUpdate(BaseModel):
     email: UserEmail | None = None
     password: UserPassword | None = None
 
-    @field_validator('name', 'email', 'password')
-    @classmethod
-    def reject_null(cls, value: str | None) -> str:
-        """Проверка поля на null."""
-        if value is None:
-            raise ValueError("Поле не может быть null")
-        return value
+    _reject_null = field_validator("name", "email", "password")(reject_null)

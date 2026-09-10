@@ -1,12 +1,9 @@
 """Базовый DAO для получения, создания, обновления и удаления записей."""
-from typing import TypeVar
 
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.database import Base, async_session_maker
-
-T = TypeVar("T", bound=Base)
 
 
 class BaseDAO[T: Base]:

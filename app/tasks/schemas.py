@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.tasks.models import TaskStatus
 from app.users.schemas import SUserRead
+from app.utils import reject_null
 
 TaskName = Annotated[str, Field(min_length=2, max_length=70)]
 TaskDescription = Annotated[str, Field(max_length=500)]
@@ -28,9 +29,7 @@ class STaskRead(BaseModel):
     status: TaskStatus
     user: SUserRead | None
 
-    model_config = ConfigDict(
-        from_attributes=True
-    )
+    model_config = ConfigDict(from_attributes=True)
 
 
 class STaskCreate(BaseModel):
@@ -65,20 +64,4 @@ class STaskUpdate(BaseModel):
     status: TaskStatus | None = None
     user_id: int | None = None
 
-    @field_validator('name', 'status')
-    @classmethod
-    def reject_null(cls, value: str | None) -> str:
-        """Отклонить явно переданный `None` для названия или статуса.
-
-        Args:
-            value: Значение поля после проверки его типа.
-
-        Returns:
-            Переданное значение, если оно не равно `None`.
-
-        Raises:
-            ValueError: Если значение поля равно `None`.
-        """
-        if value is None:
-            raise ValueError("Поле не может быть null")
-        return value
+    _reject_null = field_validator("name", "status")(reject_null)

@@ -1,9 +1,13 @@
 """Получение текущего пользователя и проверка прав администратора."""
 
 import jwt
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, Request
 
 from app.config import settings
+from app.exception import (
+    Exception_authentication_error,
+    Exception_user_not_admin,
+)
 from app.users.dao import UserDAO
 from app.users.models import User, UserRole
 
@@ -12,10 +16,7 @@ def get_token(request: Request) -> str:
     """Получить токен пользователя."""
     token = request.cookies.get("login_access_token")
     if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Необходимо авторизоваться, отсутствие учетных данных.",
-        )
+        raise Exception_authentication_error
 
     return token
 
@@ -33,10 +34,7 @@ async def get_current_user(token: str = Depends(get_token)) -> User:
         HTTPException: С кодом 401, если токен недействителен, поле `sub`
             отсутствует или не преобразуется в ID, либо пользователь не найден.
     """
-    credentials_error = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Не получилось подтвердить учетные данные.",
-    )
+    credentials_error = Exception_authentication_error
     try:
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
@@ -58,9 +56,6 @@ async def get_current_admin_user(
 ) -> User:
     """Проверка роли пользователя на админа."""
     if current_user.role != UserRole.ADMIN:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Пользователь не является админом.",
-        )
+        raise Exception_user_not_admin
 
     return current_user

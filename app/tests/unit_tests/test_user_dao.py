@@ -2,15 +2,22 @@
 
 import pytest
 
+from app.tests.constants import (
+    ADMIN_EMAIL,
+    ADMIN_ID,
+    ALICE_EMAIL,
+    ALICE_ID,
+    NOT_EXISTING_USER_ID,
+)
 from app.users.dao import UserDAO
 
 
 @pytest.mark.parametrize(
     "user_id,email,is_exist",
     [
-        (1, "admin@example.com", True),
-        (2, "alice@example.com", True),
-        (52, "anyEmail@ex.com", False),
+        (ADMIN_ID, ADMIN_EMAIL, True),
+        (ALICE_ID, ALICE_EMAIL, True),
+        (NOT_EXISTING_USER_ID, "anyEmail@ex.com", False),
     ],
 )
 async def test_user_find_by_id(

@@ -1,14 +1,24 @@
 """Интеграционные тесты tasks API."""
+
 import pytest
 from httpx import AsyncClient
+
+from app.tasks.models import TaskStatus
+from app.tests.constants import (
+    ALICE_EMAIL,
+    ALICE_ID,
+    NOT_EXISTING_TASK_ID,
+    NOT_EXISTING_USER_ID,
+    ExistingTaskID,
+)
 
 
 @pytest.mark.parametrize(
     "name,description,status, expected_status",
     [
-        ("New_task1", "Some description", "Backlog", 200),
-        ("review PG", "To review this task", "To_review", 200),
-        ("Make red color", "Need more info", "Pause", 200),
+        ("New_task1", "Some description", TaskStatus.BACKLOG, 200),
+        ("review PG", "To review this task", TaskStatus.REVIEW, 200),
+        ("Make red color", "Need more info", TaskStatus.PAUSE, 200),
         ("New status", "Make new status", "Wrong_status", 422),
     ],
 )
@@ -40,15 +50,21 @@ async def test_create_task_auth_user(
         assert task["description"] == description
         assert task["status"] == status
         assert task["user"]["id"] is not None
-        assert task["user"]["email"] == "alice@example.com"
+        assert task["user"]["email"] == ALICE_EMAIL
 
 
 @pytest.mark.parametrize(
     "name,description,status,user_id, expected_status",
     [
-        ("Update_task", "Update task", "In_progress", 2, 200),
-        ("Remove owner", "Update task", "In_progress", None, 200),
-        ("Update wrong user_id", "Update task", "In_progress", 999, 404),
+        ("Update_task", "Update task", TaskStatus.IN_PROGRESS, ALICE_ID, 200),
+        ("Remove owner", "Update task", TaskStatus.IN_PROGRESS, None, 200),
+        (
+            "Update wrong user_id",
+            "Update task",
+            TaskStatus.IN_PROGRESS,
+            NOT_EXISTING_USER_ID,
+            404,
+        ),
     ],
 )
 async def test_update_task_auth_user(
@@ -67,7 +83,7 @@ async def test_update_task_auth_user(
         json={
             "name": "Task before update",
             "description": "description before update",
-            "status": "Testing",
+            "status": TaskStatus.TESTING,
         },
     )
 
@@ -112,7 +128,7 @@ async def test_get_all_owner_tasks(authenticated_ac: AsyncClient) -> None:
     assert tasks
 
     for task in tasks:
-        assert task["user"]["email"] == "alice@example.com"
+        assert task["user"]["email"] == ALICE_EMAIL
 
 
 async def test_get_all_project_tasks(
@@ -131,7 +147,12 @@ async def test_get_all_project_tasks(
 
 
 @pytest.mark.parametrize(
-    "task_id,expected_status", [(1, 403), (4, 200), (999, 404)]
+    "task_id,expected_status",
+    [
+        (ExistingTaskID.ADMIN_TASK_ID, 403),
+        (ExistingTaskID.ALICE_TASK_ID, 200),
+        (NOT_EXISTING_TASK_ID, 404),
+    ],
 )
 async def test_get_task_by_id(
     task_id: int, expected_status: int, authenticated_ac: AsyncClient
@@ -145,11 +166,16 @@ async def test_get_task_by_id(
     response_code = response.status_code
 
     if response_code == 200:
-        assert task["user"]["email"] == "alice@example.com"
+        assert task["user"]["email"] == ALICE_EMAIL
 
 
 @pytest.mark.parametrize(
-    "task_id,expected_status", [(1, 403), (4, 200), (999, 404)]
+    "task_id,expected_status",
+    [
+        (ExistingTaskID.ADMIN_TASK_ID, 403),
+        (ExistingTaskID.ALICE_TASK_ID, 200),
+        (NOT_EXISTING_TASK_ID, 404),
+    ],
 )
 async def test_delete_task(
     task_id: int, expected_status: int, authenticated_ac: AsyncClient

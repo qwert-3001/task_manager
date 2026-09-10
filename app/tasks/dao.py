@@ -3,6 +3,7 @@
 Модуль предоставляет запросы к базе данных для получения и обновления
 задач с загрузкой связанных пользователей.
 """
+
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
@@ -11,7 +12,7 @@ from app.database import async_session_maker
 from app.tasks.models import Task
 
 
-class TaskDAO(BaseDAO):
+class TaskDAO(BaseDAO[Task]):
     """Базовый DAO для задач."""
 
     model = Task
@@ -36,11 +37,11 @@ class TaskDAO(BaseDAO):
             return list(res.scalars().all())
 
     @classmethod
-    async def find_by_id_with_user(cls, task_id: int) -> Task | None:
+    async def find_by_id(cls, find_id: int) -> Task | None:
         """Получить задачу по ID вместе с её владельцем.
 
         Args:
-            task_id: Идентификатор задачи.
+            find_id: Идентификатор задачи.
 
         Returns:
             Найденная задача или `None`, если задача отсутствует.
@@ -49,7 +50,7 @@ class TaskDAO(BaseDAO):
             query = (
                 select(cls.model)
                 .options(joinedload(Task.user))
-                .where(Task.id == task_id)
+                .where(cls.model.id == find_id)
             )
             res = await session.execute(query)
             return res.scalar_one_or_none()

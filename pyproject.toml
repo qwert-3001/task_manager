@@ -55,3 +55,6 @@ extend-immutable-calls = ["Depends", "fastapi.Depends", "Query", "fastapi.Query"
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.ruff.format]
+quote-style = "double"

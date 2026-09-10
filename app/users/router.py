@@ -3,10 +3,18 @@
 Модуль предоставляет регистрацию, аутентификацию, обновление профиля,
 а также административное чтение и удаление пользователей.
 """
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.exc import IntegrityError
 
 from app.config import settings
+from app.exception import (
+    Exception_access_denied,
+    Exception_email_already_exists,
+    Exception_update_user_information,
+    Exception_user_already_exists,
+    Exception_user_not_found,
+)
 from app.users.auth import (
     authenticate_user,
     create_access_token,
@@ -16,20 +24,18 @@ from app.users.dao import UserDAO
 from app.users.dependencies import get_current_admin_user, get_current_user
 from app.users.models import User
 from app.users.schemas import SUserAuth, SUserRead, SUserRegister, SUserUpdate
+from app.utils import find_or_404
 
 router = APIRouter(prefix="/users", tags=["Users & auth"])
 
 
-@router.post("/register")
-async def user_register(user_data: SUserRegister) -> SUserRead | None:
+@router.post("/register", response_model=SUserRead)
+async def user_register(user_data: SUserRegister) -> User | None:
     """Создание пользователя."""
     existing_user = await UserDAO.find_one_or_none(email=user_data.email)
 
     if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Пользователь уже существует.",
-        )
+        raise Exception_user_already_exists
 
     hash_password = get_password_hash(user_data.password)
 
@@ -66,18 +72,15 @@ async def logout(response: Response) -> None:
     )
 
 
-@router.put("/{user_id}")
+@router.put("/{user_id}", response_model=SUserRead)
 async def user_update(
     user_id: int,
     user_data: SUserUpdate,
     current_user: User = Depends(get_current_user),
-) -> SUserRead | None:
+) -> User | None:
     """Обновление данных пользователя."""
     if current_user.id != user_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Недостаточно прав для изменения данных.",
-        )
+        raise Exception_access_denied
 
     existing_user = current_user
 
@@ -91,9 +94,7 @@ async def user_update(
             email=update_data["email"]
         )
         if email_owner:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT, detail="Email уже занят."
-            )
+            raise Exception_email_already_exists
 
     if "password" in update_data:
         update_data["hashed_password"] = get_password_hash(
@@ -103,10 +104,7 @@ async def user_update(
     try:
         update_user = await UserDAO.update(id=user_id, **update_data)
     except IntegrityError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail='Не удалось обновить пользователя.'
-        ) from exc
+        raise Exception_update_user_information from exc
 
     return update_user
 
@@ -116,22 +114,18 @@ async def delete_user(
     user_id: int, current_user: User = Depends(get_current_admin_user)
 ) -> dict:
     """Удаление пользователя по ID."""
-    existing_user = await UserDAO.find_by_id(user_id)
-
-    if not existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Пользователь не найден.",
-        )
+    await find_or_404(
+        dao=UserDAO, id=user_id, not_found_exc=Exception_user_not_found
+    )
 
     await UserDAO.delete(user_id)
     return {"message": f"Пользователь {user_id} успешно удален"}
 
 
-@router.get("")
+@router.get("", response_model=list[SUserRead])
 async def get_all_users(
     current_user: User = Depends(get_current_admin_user),
-) -> list[SUserRead]:
+) -> list[User]:
     """Получить список всех пользователей."""
     return await UserDAO.find_all()
 
@@ -144,9 +138,9 @@ async def get_user_info(
     return current_user
 
 
-@router.get("/{user_id}")
+@router.get("/{user_id}", response_model=SUserRead)
 async def get_user_by_id(
     user_id: int, current_user: User = Depends(get_current_admin_user)
-) -> SUserRead | None:
+) -> User | None:
     """Возвращает одного пользователя по id."""
     return await UserDAO.find_by_id(user_id)

@@ -2,7 +2,11 @@ start:
 	uv run fastapi dev --reload
 
 check:
-	uv run ruff check . && uv run ruff format --check .
+	uv run ruff check .
+check-format:
+	uv run ruff format --check
+check-fix:
+	uv run ruff format .
 
 test:
 	uv run pytest -rap
